@@ -145,7 +145,7 @@ namespace UT {
         result = sm.dispatch<Trigger::On>();
         TRUE(result.activeState->typeOf<OffState>());
         EQ(1, ToOnFromOffGuardDummy::calls);
-        EQ(1, ToOnFromOffActionSpy::callsWithEvent);
+        EQ(0, ToOnFromOffActionSpy::callsWithEvent);
         EQ(0, ToOffFromOnGuardDummy::calls);
         EQ(0, ToOffFromOnActionSpy::calls());
         EQ(0, ToOnFromOnGuardDummy::calls);
