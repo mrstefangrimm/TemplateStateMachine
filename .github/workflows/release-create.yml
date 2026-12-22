@@ -27,7 +27,7 @@ jobs:
     - name: Create ZIP
       run: |
         mkdir publish
-        cp -r tests publish/
+        # cp -r tests publish/
         cp -r examples publish/
         cp -r res publish/res/
         find . -maxdepth 1 -type f -exec cp -t publish -- {} +
