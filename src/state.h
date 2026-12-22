@@ -47,8 +47,8 @@ struct State<MemoryAddressComparator, true> {
   bool typeOf() const {
     using Factory = typename T::CreatorType;
     T* other = Factory::create();
-    // other is 0 for AnyState
-    bool sameType = other != 0 ? this->equals(*other) : true;
+    // other is 0 for AnyState. Rule: AnyState != AnyState
+    bool sameType = other != 0 ? this->equals(*other) : false;
     Factory::destroy(other);
 
     return sameType;
@@ -161,7 +161,7 @@ public:
 
   template<class Event>
   void _entry(const Event& ev) {
-    __entry(ev, LokiLight::Int2Type<HasExit>());
+    __entry(ev, LokiLight::Int2Type<HasEntry>());
     subStatemachine_.template _begin<Event>();
   }
 
