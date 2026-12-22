@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Examples/LedOnOff/LedOnOff.vcxproj" Id="d2ce092b-ed94-4f15-b402-e59482a7fe14" />
+  <Project Path="Examples/LedOnOff_GoF/LedOnOff_GoF.vcxproj" Id="6ee1442c-399f-4a6f-913d-633f5fbc476f" />
+  <Project Path="Examples/TcpConnection/TcpConnection.vcxproj" Id="cb504eb9-db1f-429e-ac99-f5e8ad9ab026" />
+  <Project Path="Examples/TcpConnection_SLM/TcpConnection_SLM.vcxproj" Id="0da971d7-2f7c-499a-adc0-aa59f2e59317" />
+  <Project Path="Examples/WashingMachine/WashingMachine.vcxproj" Id="eb54709b-1f22-43f1-9bc3-45d2a7d00427" />
+  <Project Path="Playground/Playground.vcxproj" Id="4ada61b5-c2ca-4734-9737-47f946db0dd0" />
+  <Project Path="UnitTests/UnitTests.vcxproj" Id="8986f597-0fa2-4362-acd4-32f3649f9bcb" />
+</Solution>

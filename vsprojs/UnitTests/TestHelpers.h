@@ -21,6 +21,7 @@ namespace UnitTests {
 
     // Dummy, Fake and Stub as suggested by Martin Fowler's article on Test Doubles: https://martinfowler.com/bliki/TestDouble.html?ref=net-from-the-mountain
 
+    using namespace std;
     using namespace tsmlib;
 
     template<class To, class From>
@@ -56,7 +57,7 @@ namespace UnitTests {
     template<size_t TestId>
     class Recorder {
     private:
-      static int checkedPosition_;
+      static size_t checkedPosition_;
       static vector<string> records_;
 
     public:
@@ -80,7 +81,7 @@ namespace UnitTests {
         Microsoft::VisualStudio::CppUnitTestFramework::Assert::AreEqual<size_t>(checkedPosition_, records_.size());
       }
     };
-    template<size_t TestId> int Recorder<TestId>::checkedPosition_;
+    template<size_t TestId> size_t Recorder<TestId>::checkedPosition_;
     template<size_t TestId> vector<string> Recorder<TestId>::records_;
 
     template<class To, class From, class Recorder>

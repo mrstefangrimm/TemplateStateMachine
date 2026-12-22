@@ -43,28 +43,6 @@ struct EventDispatcher {
     // Recursion
     return EventDispatcher< Transitions, Event, Index - 1 >::execute(activeState, ev);
   }
-
-  static void entry(StatePolicy* entryState) {
-    // Finds last element in the list that meets the conditions.
-    using CurrentTransition = typename LokiLight::TypeAt<Transitions, Index>::Result;
-    using ToType = typename CurrentTransition::ToType::ObjectType;
-
-    // TODO: Mustn't be a choice transition
-    //static_assert(is_same<ToType, EmptyState<typename CreationPolicy::ObjectType>>().value);
-
-    bool hasSameFromState = entryState->template typeOf<ToType>();
-
-    bool conditionMet = is_same<typename CurrentTransition::EventType, Event>().value && hasSameFromState;
-    if (conditionMet) {
-      ToType* state = static_cast<ToType*>(entryState);
-      state->template _entry<Event>();
-      LokiLight::NullType nu;
-      state->_doit(nu);
-      return;
-    }
-    // Recursion
-    EventDispatcher<Transitions, Event, Index - 1 >::entry(entryState);
-  }
 };
 // Specialization
 template<class Transitions, class Event>
@@ -87,23 +65,6 @@ struct EventDispatcher<Transitions, Event, 0> {
       return result;
     }
     return DispatchResult<StatePolicy>(false, nullptr);
-  }
-
-  static void entry(StatePolicy* entryState) {
-    // End of recursion.
-    using FirstTransition = typename LokiLight::TypeAt<Transitions, 0>::Result;
-    using ToType = typename FirstTransition::ToType::ObjectType;
-
-    const bool hasSameFromState = entryState->template typeOf<ToType>();
-
-    const bool conditionMet = is_same<typename FirstTransition::EventType, Event>().value && hasSameFromState;
-    if (conditionMet) {
-      ToType* state = static_cast<ToType*>(entryState);
-      state->template _entry<Event>();
-      LokiLight::NullType nu;
-      state->_doit(nu);
-    }
-    return;
   }
 };
 

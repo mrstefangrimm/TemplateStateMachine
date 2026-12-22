@@ -190,7 +190,7 @@ namespace UT {
         EQ(0, OnState::entryCalls);
         EQ(0, OnState::doitCalls);
         EQ(0, ToInitActionSpy::callsWithEvent);
-        EQ(1, ToFinalFromOffActionSpy::calls());
+        EQ(0, ToFinalFromOffActionSpy::calls());
         EQ(0, ToFinalFromOnActionSpy::calls());
         EQ(1, ToFinalFromOffGuardDummy::calls);
         EQ(0, ToFinalFromOnGuardDummy::calls);

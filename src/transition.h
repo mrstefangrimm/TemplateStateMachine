@@ -119,11 +119,12 @@ struct TransitionBase {
     }
 
     FromType* fromState = static_cast<FromType*>(activeState);
-    Action().perform(*fromState, ev);
 
     if (!Guard().eval(*fromState, ev)) {
       return DispatchResult<StatePolicy>(false, activeState);
     }
+
+    Action().perform(*fromState, ev);
 
     // Self transition
     if (is_same<To, From>().value || D) {

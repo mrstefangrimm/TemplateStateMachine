@@ -21,6 +21,33 @@ namespace tsmlib {
 
 namespace impl {
 
+template<class To, class From, class EventType, bool IsExitingTransition, class StatePolicy>
+DispatchResult<StatePolicy> executeChoice(StatePolicy* activeState, const EventType& ev) {
+  using ToFactory = typename To::CreatorType;
+  using FromFactory = typename From::CreatorType;
+
+  // Self transition
+  if (is_same<To, From>().value) {
+    const bool consumed = static_cast<To*>(activeState)->template _doit<EventType>(ev);
+    return DispatchResult<StatePolicy>(consumed, activeState);
+  }
+
+  if (IsExitingTransition) {
+    return DispatchResult<StatePolicy>(false, activeState);
+  }
+
+  static_cast<From*>(activeState)->template _exit<EventType>(ev);
+  FromFactory::destroy(static_cast<From*>(activeState));
+
+  To* toState = ToFactory::create();
+  toState->template _entry<EventType>(ev);
+
+  if (To::BasicDoit) {
+    toState->_doit(ev);
+  }
+  return DispatchResult<StatePolicy>(true, toState);
+}
+
 template<
   class Event,
   class To_true,
@@ -56,39 +83,10 @@ struct ChoiceTransitionBase {
     Action().template perform<FromType, EventType>(*fromState, ev);
 
     if (Guard().eval(*fromState, ev)) {
-      return execute< To_true >(activeState, ev);
+      return executeChoice<To_true, From, EventType, IsExitingTransition>(activeState, ev);
     } else {
-      return execute< To_false >(activeState, ev);
+      return executeChoice<To_false, From, EventType, IsExitingTransition>(activeState, ev);
     }
-  }
-
-private:
-  template<class To>
-  DispatchResult<StatePolicy> execute(StatePolicy* activeState, const EventType& ev) {
-
-    using ToFactory = typename To::CreatorType;
-    using FromFactory = typename From::CreatorType;
-
-    // Self transition
-    if (is_same<To, From>().value) {
-      static_cast<To*>(activeState)->_doit(ev);
-      return DispatchResult<StatePolicy>(true, activeState);
-    }
-
-    if (X) {
-      return DispatchResult<StatePolicy>(false, activeState);
-    }
-
-    static_cast<From*>(activeState)->template _exit<EventType>(ev);
-    FromFactory::destroy(static_cast<From*>(activeState));
-
-    To* toState = ToFactory::create();
-    toState->template _entry<EventType>(ev);
-
-    if (To::BasicDoit) {
-      toState->_doit(ev);
-    }
-    return DispatchResult<StatePolicy>(true, toState);
   }
 };
 
@@ -132,43 +130,14 @@ struct Choice2TransitionBase {
     Action().template perform<FromType, EventType>(*fromState, ev);
 
     if (Guard1().eval(*fromState, ev)) {
-      return execute< To1 >(activeState, ev);
+      return executeChoice<To1, From, EventType, IsExitingTransition>(activeState, ev);
     }
     else if (Guard2().eval(*fromState, ev)) {
-      return execute< To2 >(activeState, ev);
+      return executeChoice<To2, From, EventType, IsExitingTransition>(activeState, ev);
     }
     else {
-      return execute< To_false >(activeState, ev);
+      return executeChoice<To_false, From, EventType, IsExitingTransition>(activeState, ev);
     }
-  }
-
-private:
-  template<class To>
-  DispatchResult<StatePolicy> execute(StatePolicy* activeState, const EventType& ev) {
-
-    using ToFactory = typename To::CreatorType;
-    using FromFactory = typename From::CreatorType;
-
-    // Self transition
-    if (is_same<To, From>().value) {
-      static_cast<To*>(activeState)->_doit(ev);
-      return DispatchResult<StatePolicy>(true, activeState);
-    }
-
-    if (X) {
-      return DispatchResult<StatePolicy>(false, activeState);
-    }
-
-    static_cast<From*>(activeState)->template _exit<EventType>(ev);
-    FromFactory::destroy(static_cast<From*>(activeState));
-
-    To* toState = ToFactory::create();
-    toState->template _entry<EventType>(ev);
-
-    if (To::BasicDoit) {
-      toState->_doit(ev);
-    }
-    return DispatchResult<StatePolicy>(true, toState);
   }
 };
 

@@ -17,6 +17,8 @@
 
 #if defined(ARDUINO)
 
+namespace tsmlib {
+
 template<class T, class U>
 struct is_same {
   enum { value = 0 };
@@ -45,13 +47,18 @@ struct is_base_of {
   static const bool value = sizeof(check(Host<B, D>(), int())) == sizeof(yes);
 };
 
+}
+
 #else
 
 #include <stdint.h>
 #include <typeinfo>
 #include <type_traits>
 
-using namespace std;
+namespace tsmlib {
+  using std::is_same;
+  using std::is_base_of;
+}
 
 #endif
 
