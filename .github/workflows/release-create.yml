@@ -1,0 +1,42 @@
+name: Create Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example 0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Set VERSION variable from path
+      run: |
+        VERSION="${{ inputs.tag }}"
+        echo "VERSION=$VERSION" >> $GITHUB_ENV
+        echo "$VERSION"
+        # Note: {{ env.VERSION }} is available in the subsequent steps
+    - name: Create ZIP
+      run: |
+        mkdir publish
+        cp -r tests publish/
+        cp -r examples publish/
+        cp -r res publish/res/
+        find . -maxdepth 1 -type f -exec cp -t publish -- {} +
+        cd publish
+        zip -r ../tsmlib-${{ env.VERSION }}.zip .
+    - name: Create release
+      uses: softprops/action-gh-release@v3
+      with:
+         tag_name: v${{ env.VERSION }}
+         name: tsmlib-${{ env.VERSION }}
+         generate_release_notes: true
+         files: tsmlib-${{ env.VERSION }}.zip
