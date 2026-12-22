@@ -6,10 +6,9 @@
 name: MSBuild and MSTest
 
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  - push
+  - pull_request
+  - workflow_dispatch
 
 env:
   # Path to the solution file relative to the root of the project.
